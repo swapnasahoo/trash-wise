@@ -1,9 +1,18 @@
-import { Text, View } from "react-native";
+import { useAuthStore } from "@/stores/authStore";
+import { Redirect } from "expo-router";
 
-export default function Index() {
-  return (
-    <View className="flex-1 items-center justify-center">
-      <Text>Edit src/app/index.tsx to edit this screen.</Text>
-    </View>
-  );
-}
+const index = () => {
+  const { isLoading, isLoggedIn } = useAuthStore();
+
+  if (isLoading) {
+    return null;
+  }
+
+  if (isLoggedIn) {
+    return <Redirect href="/(app)/HomeScreen" />;
+  }
+
+  return <Redirect href="/(auth)/LoginScreen" />;
+};
+
+export default index;
