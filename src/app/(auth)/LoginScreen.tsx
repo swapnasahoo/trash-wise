@@ -1,4 +1,5 @@
-import { Image, Pressable, Text, View } from "react-native";
+import { Image } from "expo-image";
+import { Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const LoginScreen = () => {
@@ -10,13 +11,23 @@ const LoginScreen = () => {
           <Text className="text-emerald-600">Wise</Text>
         </Text>
 
+        {/* Animation */}
+        <View className="flex-1">
+          <Image
+            source={require("../../../assets/images/login-intro.gif")}
+            style={{ width: "100%", height: "100%" }}
+            contentFit="contain"
+            autoplay={true}
+          />
+        </View>
+
         <View className="mt-auto mb-4 gap-2">
           <Pressable className="flex-row gap-2 border border-emerald-600 h-14 px-4 py-3 justify-center items-center rounded-lg">
             <Image
               source={{
                 uri: "https://www.google.com/images/branding/googleg/1x/googleg_standard_color_128dp.png",
               }}
-              className="size-6"
+              style={{ height: 24, width: 24 }}
             />
 
             <Text className="text-emerald-600 font-semibold">
