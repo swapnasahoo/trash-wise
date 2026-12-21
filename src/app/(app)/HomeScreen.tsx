@@ -1,24 +1,16 @@
+import { formatRelativeTime, useScanStore } from "@/stores/scanStore";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { Image } from "expo-image";
+import { router } from "expo-router";
 import { ArrowRight, Maximize, Minimize } from "lucide-react-native";
 import { useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-const RECENT_SCANS = [
-  {
-    id: "1",
-    name: "Plastic Water Bottle",
-    category: "Recyclable",
-    scannedAt: "2m ago",
-    image:
-      "https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=200&q=80",
-  },
-];
-
 const HomeScreen = () => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [permission, requestPermission] = useCameraPermissions();
+  const scans = useScanStore((state) => state.scans);
 
   const cameraRef = useRef<CameraView>(null);
 
@@ -26,6 +18,13 @@ const HomeScreen = () => {
     try {
       if (cameraRef.current) {
         const photo = await cameraRef.current.takePictureAsync();
+        if (photo?.uri) {
+          setIsFullscreen(false);
+          router.push({
+            pathname: "/(app)/ScanResultScreen",
+            params: { imageUri: photo.uri },
+          });
+        }
       }
     } catch (error) {
       console.error("Failed to take picture:", error);
@@ -107,19 +106,24 @@ const HomeScreen = () => {
           </View>
 
           <View className="gap-2 mt-3">
-            {RECENT_SCANS.length === 0 ? (
+            {scans.length === 0 ? (
               <View className="bg-white rounded-lg p-4 items-center">
                 <Text className="text-sm text-gray-500">No recent scans</Text>
               </View>
             ) : (
-              RECENT_SCANS.map((scan) => (
+              scans.map((scan) => (
                 <Pressable
                   key={scan.id}
                   className="flex-row items-center gap-3 bg-white shadow-xs elevation-xs rounded-lg p-2.5 transition-all ease-in active:scale-[0.98]"
-                  onPress={() => {}}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/(app)/ScanResultScreen",
+                      params: { scanId: scan.id },
+                    })
+                  }
                 >
                   <Image
-                    source={{ uri: scan.image }}
+                    source={{ uri: scan.imageUri }}
                     style={{
                       width: 48,
                       height: 48,
@@ -134,12 +138,12 @@ const HomeScreen = () => {
                       className="text-sm font-semibold text-gray-900"
                       numberOfLines={1}
                     >
-                      {scan.name}
+                      {scan.title}
                     </Text>
                     <Text className="text-xs text-emerald-700 font-medium mt-0.5">
                       {scan.category} ·{" "}
                       <Text className="text-gray-400 font-normal">
-                        {scan.scannedAt}
+                        {formatRelativeTime(scan.scannedAt)}
                       </Text>
                     </Text>
                   </View>
