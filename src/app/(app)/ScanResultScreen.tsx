@@ -83,7 +83,8 @@ const ScanResultScreen = () => {
     };
   }, [imageUri, existingScan, saveScan, userId]);
 
-  const displayImage = scan?.imageUri ?? imageUri;
+  // Prefer local imageUri when available so the photo renders immediately without re-downloading from Storage
+  const displayImage = imageUri ?? scan?.imageUri;
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
