@@ -1,30 +1,63 @@
+import { createScanInDb, fetchUserScans } from "@/services/scanRepository";
 import { create } from "zustand";
 import { Scan } from "../types/Scan";
 
 interface ScanState {
   scans: Scan[];
-  addScan: (scan: Omit<Scan, "id" | "scannedAt">) => Scan;
+  isLoadingScans: boolean;
+  loadScans: (userId: string) => Promise<void>;
+  saveScan: (
+    scan: Omit<Scan, "id" | "scannedAt">,
+    userId?: string | null
+  ) => Promise<Scan>;
   getScanById: (id: string) => Scan | undefined;
+  clearScans: () => void;
 }
 
 export const useScanStore = create<ScanState>((set, get) => ({
   scans: [],
+  isLoadingScans: false,
 
-  addScan: (scanData) => {
-    const newScan: Scan = {
+  loadScans: async (userId) => {
+    try {
+      set({ isLoadingScans: true });
+      const scans = await fetchUserScans(userId);
+      set({ scans, isLoadingScans: false });
+    } catch (error) {
+      console.error("Failed to load scans from Supabase:", error);
+      set({ isLoadingScans: false });
+    }
+  },
+
+  saveScan: async (scanData, userId) => {
+    if (userId) {
+      try {
+        const persisted = await createScanInDb(userId, scanData);
+        set((state) => ({
+          scans: [persisted, ...state.scans],
+        }));
+        return persisted;
+      } catch (error) {
+        console.error("Failed to save scan to Supabase:", error);
+      }
+    }
+
+    const localScan: Scan = {
       ...scanData,
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       scannedAt: new Date().toISOString(),
     };
 
     set((state) => ({
-      scans: [newScan, ...state.scans],
+      scans: [localScan, ...state.scans],
     }));
 
-    return newScan;
+    return localScan;
   },
 
   getScanById: (id) => get().scans.find((scan) => scan.id === id),
+
+  clearScans: () => set({ scans: [] }),
 }));
 
 export function formatRelativeTime(isoDate: string): string {

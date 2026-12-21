@@ -1,16 +1,25 @@
+import { useAuthStore } from "@/stores/authStore";
 import { formatRelativeTime, useScanStore } from "@/stores/scanStore";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { ArrowRight, Maximize, Minimize } from "lucide-react-native";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const HomeScreen = () => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [permission, requestPermission] = useCameraPermissions();
+  const user = useAuthStore((state) => state.user);
   const scans = useScanStore((state) => state.scans);
+  const loadScans = useScanStore((state) => state.loadScans);
+
+  useEffect(() => {
+    if (user?.id) {
+      loadScans(user.id);
+    }
+  }, [user?.id, loadScans]);
 
   const cameraRef = useRef<CameraView>(null);
 

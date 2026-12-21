@@ -1,4 +1,5 @@
 import { analyzeScanImage } from "@/services/scanAnalysis";
+import { useAuthStore } from "@/stores/authStore";
 import { useScanStore } from "@/stores/scanStore";
 import { Scan, WasteCategory } from "@/types/Scan";
 import { Image } from "expo-image";
@@ -31,7 +32,8 @@ const ScanResultScreen = () => {
     scanId?: string;
   }>();
 
-  const addScan = useScanStore((state) => state.addScan);
+  const userId = useAuthStore((state) => state.user?.id);
+  const saveScan = useScanStore((state) => state.saveScan);
   const getScanById = useScanStore((state) => state.getScanById);
 
   const existingScan = scanId ? getScanById(scanId) : undefined;
@@ -50,8 +52,10 @@ const ScanResultScreen = () => {
         setError(null);
         const result = await analyzeScanImage(uri);
         if (cancelled) return;
-        const saved = addScan(result);
-        setScan(saved);
+        const saved = await saveScan(result, userId);
+        if (!cancelled) {
+          setScan(saved);
+        }
       } catch {
         if (!cancelled) {
           setError("Could not analyze this image. Please try again.");
@@ -68,7 +72,7 @@ const ScanResultScreen = () => {
     return () => {
       cancelled = true;
     };
-  }, [imageUri, existingScan, addScan]);
+  }, [imageUri, existingScan, saveScan, userId]);
 
   const displayImage = scan?.imageUri ?? imageUri;
 
