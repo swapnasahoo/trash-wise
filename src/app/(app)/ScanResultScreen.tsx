@@ -150,6 +150,40 @@ const ScanResultScreen = () => {
                 </Text>
               </View>
 
+              {/* Reusability & Disposal */}
+              <View className="bg-white rounded-xl p-4 gap-3">
+                <View className="gap-1.5">
+                  <View className="flex-row items-center justify-between">
+                    <Text className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
+                      Reusability
+                    </Text>
+                    <Text className="text-sm font-bold text-emerald-800">
+                      {scan.reusabilityPercentage}%
+                    </Text>
+                  </View>
+                  <View className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                    <View
+                      className="h-full bg-emerald-600 rounded-full"
+                      style={{
+                        width: `${Math.min(100, Math.max(0, scan.reusabilityPercentage))}%`,
+                      }}
+                    />
+                  </View>
+                </View>
+
+                <InfoRow
+                  label="Disposal instructions"
+                  value={scan.disposalInstructions}
+                />
+
+                {scan.cleaningGuidance ? (
+                  <InfoRow
+                    label="Cleaning & separation"
+                    value={scan.cleaningGuidance}
+                  />
+                ) : null}
+              </View>
+
               {/* More Information */}
               <View className="bg-white rounded-xl p-4 gap-3">
                 <Text className="text-base font-bold text-emerald-900">

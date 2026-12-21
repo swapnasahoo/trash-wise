@@ -7,7 +7,12 @@ const MOCK_RESULTS: Omit<AnalyzedScanData, "imageUri">[] = [
     title: "PET Plastic Water Bottle",
     category: "Recyclable",
     description:
-      "Clear polyethylene terephthalate (PET #1) single-use beverage bottle. Empty any remaining liquid and keep the cap on before placing it in your recycling bin.",
+      "Clear polyethylene terephthalate (PET #1) single-use beverage bottle. Lightweight and widely accepted in curbside programs.",
+    reusabilityPercentage: 88,
+    disposalInstructions:
+      "Place in your Blue Recycling Bin with the cap screwed back on so small caps aren't lost during sorting.",
+    cleaningGuidance:
+      "Empty any remaining liquid and give a quick shake-out. Labels can stay on—they are separated during washing.",
     moreInfo: {
       currentState:
         "Post-consumer PET plastic—lightweight, uncontaminated, and high-grade for mechanical recycling.",
@@ -21,7 +26,10 @@ const MOCK_RESULTS: Omit<AnalyzedScanData, "imageUri">[] = [
     title: "Corrugated Cardboard Box",
     category: "Recyclable",
     description:
-      "Multi-layer kraft paperboard packaging. Flatten the box and remove heavy plastic packing tape if possible before recycling.",
+      "Multi-layer kraft paperboard shipping or packaging box made from strong cellulose fibers.",
+    reusabilityPercentage: 92,
+    disposalInstructions:
+      "Flatten the box completely and place it in the Blue Recycling Bin or bundled beside paper recycling.",
     moreInfo: {
       currentState:
         "Dry, unsoiled cellulose fiber—retains strong paper fibers suitable for repulping.",
@@ -35,7 +43,12 @@ const MOCK_RESULTS: Omit<AnalyzedScanData, "imageUri">[] = [
     title: "Aluminum Beverage Can",
     category: "Recyclable",
     description:
-      "Thin-walled aluminum alloy can. Give it a quick rinse so food residue doesn't attract pests or contaminate paper in mixed recycling.",
+      "Thin-walled aluminum alloy can that retains full material value across repeated recycling loops.",
+    reusabilityPercentage: 98,
+    disposalInstructions:
+      "Drop directly into the Blue Recycling Bin—do not crush if your local facility uses optical sorting.",
+    cleaningGuidance:
+      "Give a quick water rinse to remove sugary residue so it doesn't contaminate paper in mixed recycling.",
     moreInfo: {
       currentState:
         "Pure post-consumer aluminum—infinitely recyclable without losing structural quality.",

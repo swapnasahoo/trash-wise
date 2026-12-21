@@ -17,6 +17,9 @@ export interface Scan {
   title: string;
   category: WasteCategory;
   description: string;
+  reusabilityPercentage: number;
+  disposalInstructions: string;
+  cleaningGuidance?: string;
   moreInfo: ScanLifecycleInfo;
   scannedAt: string;
 }
