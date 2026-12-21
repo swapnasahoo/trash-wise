@@ -1,3 +1,4 @@
+import { SAMPLE_SCANS } from "@/data/sampleScans";
 import { createScanInDb, fetchUserScans } from "@/services/scanRepository";
 import { create } from "zustand";
 import { Scan } from "../types/Scan";
@@ -55,7 +56,9 @@ export const useScanStore = create<ScanState>((set, get) => ({
     return localScan;
   },
 
-  getScanById: (id) => get().scans.find((scan) => scan.id === id),
+  getScanById: (id) =>
+    get().scans.find((scan) => scan.id === id) ??
+    SAMPLE_SCANS.find((scan) => scan.id === id),
 
   clearScans: () => set({ scans: [] }),
 }));

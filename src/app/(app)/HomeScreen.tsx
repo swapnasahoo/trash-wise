@@ -1,3 +1,4 @@
+import { SAMPLE_SCANS } from "@/data/sampleScans";
 import { useAuthStore } from "@/stores/authStore";
 import { formatRelativeTime, useScanStore } from "@/stores/scanStore";
 import { CameraView, useCameraPermissions } from "expo-camera";
@@ -14,6 +15,7 @@ const HomeScreen = () => {
   const user = useAuthStore((state) => state.user);
   const scans = useScanStore((state) => state.scans);
   const loadScans = useScanStore((state) => state.loadScans);
+  const displayedScans = scans.length > 0 ? scans : SAMPLE_SCANS;
 
   useEffect(() => {
     if (user?.id) {
@@ -119,50 +121,52 @@ const HomeScreen = () => {
           </View>
 
           <View className="gap-2 mt-3">
-            {scans.length === 0 ? (
-              <View className="bg-white rounded-lg p-4 items-center">
-                <Text className="text-sm text-gray-500">No recent scans</Text>
-              </View>
-            ) : (
-              scans.map((scan) => (
-                <Pressable
-                  key={scan.id}
-                  className="flex-row items-center gap-3 bg-white shadow-xs elevation-xs rounded-lg p-2.5 transition-all ease-in active:scale-[0.98]"
-                  onPress={() =>
-                    router.push({
-                      pathname: "/(app)/ScanResultScreen",
-                      params: { scanId: scan.id },
-                    })
-                  }
-                >
-                  <Image
-                    source={{ uri: scan.imageUri }}
-                    style={{
-                      width: 48,
-                      height: 48,
-                      borderRadius: 8,
-                      backgroundColor: "#ecfdf5",
-                    }}
-                    contentFit="cover"
-                  />
+            {displayedScans.map((scan) => (
+              <Pressable
+                key={scan.id}
+                className="flex-row items-center gap-3 bg-white shadow-xs elevation-xs rounded-lg p-2.5 transition-all ease-in active:scale-[0.98]"
+                onPress={() =>
+                  router.push({
+                    pathname: "/(app)/ScanResultScreen",
+                    params: { scanId: scan.id },
+                  })
+                }
+              >
+                <Image
+                  source={{ uri: scan.imageUri }}
+                  style={{
+                    width: 48,
+                    height: 48,
+                    borderRadius: 8,
+                    backgroundColor: "#ecfdf5",
+                  }}
+                  contentFit="cover"
+                />
 
-                  <View className="flex-1">
-                    <Text
-                      className="text-sm font-semibold text-gray-900"
-                      numberOfLines={1}
-                    >
-                      {scan.title}
+                <View className="flex-1">
+                  <Text
+                    className="text-sm font-semibold text-gray-900"
+                    numberOfLines={1}
+                  >
+                    {scan.title}
+                  </Text>
+                  <Text className="text-xs text-emerald-700 font-medium mt-0.5">
+                    {scan.category} ·{" "}
+                    <Text className="text-gray-400 font-normal">
+                      {formatRelativeTime(scan.scannedAt)}
                     </Text>
-                    <Text className="text-xs text-emerald-700 font-medium mt-0.5">
-                      {scan.category} ·{" "}
-                      <Text className="text-gray-400 font-normal">
-                        {formatRelativeTime(scan.scannedAt)}
-                      </Text>
+                  </Text>
+                </View>
+
+                {scan.id.startsWith("sample-") ? (
+                  <View className="bg-gray-100 px-2 py-0.5 rounded-full">
+                    <Text className="text-[11px] font-medium text-gray-500">
+                      Sample
                     </Text>
                   </View>
-                </Pressable>
-              ))
-            )}
+                ) : null}
+              </Pressable>
+            ))}
           </View>
         </View>
       </View>
