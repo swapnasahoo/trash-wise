@@ -26,7 +26,7 @@ const HomeScreen = () => {
   async function takePicture() {
     try {
       if (cameraRef.current) {
-        const photo = await cameraRef.current.takePictureAsync();
+        const photo = await cameraRef.current.takePictureAsync({ quality: 0.7 });
         if (photo?.uri) {
           setIsFullscreen(false);
           router.push({

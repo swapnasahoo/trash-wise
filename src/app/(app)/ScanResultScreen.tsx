@@ -1,4 +1,5 @@
 import { analyzeScanImage } from "@/services/scanAnalysis";
+import { uploadScanImage } from "@/services/scanRepository";
 import { useAuthStore } from "@/stores/authStore";
 import { useScanStore } from "@/stores/scanStore";
 import { Scan, WasteCategory } from "@/types/Scan";
@@ -38,8 +39,36 @@ const ScanResultScreen = () => {
 
   const existingScan = scanId ? getScanById(scanId) : undefined;
   const [scan, setScan] = useState<Scan | null>(existingScan ?? null);
+  const [localDataUri, setLocalDataUri] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(!existingScan && !!imageUri);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!imageUri || !imageUri.startsWith("file://")) return;
+
+    let cancelled = false;
+    fetch(imageUri)
+      .then((res) => res.blob())
+      .then(
+        (blob) =>
+          new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onerror = () => reject(new Error("Failed to read image"));
+            reader.onloadend = () => {
+              if (typeof reader.result === "string") resolve(reader.result);
+            };
+            reader.readAsDataURL(blob);
+          })
+      )
+      .then((dataUrl) => {
+        if (!cancelled) setLocalDataUri(dataUrl);
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [imageUri]);
 
   useEffect(() => {
     if (existingScan || !imageUri) return;
@@ -50,15 +79,23 @@ const ScanResultScreen = () => {
       try {
         setIsAnalyzing(true);
         setError(null);
-        const result = await analyzeScanImage(uri);
+        const targetUri =
+          userId && !uri.startsWith("http")
+            ? await uploadScanImage(userId, uri)
+            : uri;
+        const result = await analyzeScanImage(targetUri);
         if (cancelled) return;
         const saved = await saveScan(result, userId);
         if (!cancelled) {
           setScan(saved);
         }
-      } catch {
+      } catch (err) {
         if (!cancelled) {
-          setError("Could not analyze this image. Please try again.");
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Could not analyze this image. Please try again."
+          );
         }
       } finally {
         if (!cancelled) {
@@ -74,7 +111,8 @@ const ScanResultScreen = () => {
     };
   }, [imageUri, existingScan, saveScan, userId]);
 
-  const displayImage = scan?.imageUri ?? imageUri;
+  // Use local data URI (fixes Expo Go Android %40/%2F cache path ENOENT) or fallback to imageUri/scan.imageUri
+  const displayImage = localDataUri ?? imageUri ?? scan?.imageUri;
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
