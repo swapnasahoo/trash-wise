@@ -39,8 +39,36 @@ const ScanResultScreen = () => {
 
   const existingScan = scanId ? getScanById(scanId) : undefined;
   const [scan, setScan] = useState<Scan | null>(existingScan ?? null);
+  const [localDataUri, setLocalDataUri] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(!existingScan && !!imageUri);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!imageUri || !imageUri.startsWith("file://")) return;
+
+    let cancelled = false;
+    fetch(imageUri)
+      .then((res) => res.blob())
+      .then(
+        (blob) =>
+          new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onerror = () => reject(new Error("Failed to read image"));
+            reader.onloadend = () => {
+              if (typeof reader.result === "string") resolve(reader.result);
+            };
+            reader.readAsDataURL(blob);
+          })
+      )
+      .then((dataUrl) => {
+        if (!cancelled) setLocalDataUri(dataUrl);
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [imageUri]);
 
   useEffect(() => {
     if (existingScan || !imageUri) return;
@@ -83,8 +111,8 @@ const ScanResultScreen = () => {
     };
   }, [imageUri, existingScan, saveScan, userId]);
 
-  // Prefer local imageUri when available so the photo renders immediately without re-downloading from Storage
-  const displayImage = imageUri ?? scan?.imageUri;
+  // Use local data URI (fixes Expo Go Android %40/%2F cache path ENOENT) or fallback to imageUri/scan.imageUri
+  const displayImage = localDataUri ?? imageUri ?? scan?.imageUri;
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
