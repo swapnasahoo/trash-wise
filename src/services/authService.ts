@@ -1,6 +1,7 @@
 import { supabase } from "@/supabase/supabase";
 import { User } from "@/types/User";
 import { User as SupabaseUser } from "@supabase/supabase-js";
+import Constants from "expo-constants";
 import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
 
@@ -50,8 +51,16 @@ async function createSessionFromUrl(url: string) {
   throw new Error("No auth credentials returned from Google sign-in.");
 }
 
+function getRedirectTo(): string {
+  if (Constants.expoGoConfig && Constants.expoConfig?.hostUri) {
+    return `exp://${Constants.expoConfig.hostUri}/--/auth/callback`;
+  }
+  return Linking.createURL("auth/callback");
+}
+
 export async function signInWithGoogleOAuth() {
-  const redirectTo = Linking.createURL("auth/callback");
+  const redirectTo = getRedirectTo();
+  console.log("[Auth] redirectTo:", redirectTo);
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
@@ -67,6 +76,7 @@ export async function signInWithGoogleOAuth() {
   }
 
   const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+  console.log("[Auth] openAuthSessionAsync result:", result.type);
 
   if (result.type === "cancel" || result.type === "dismiss") {
     return null;
