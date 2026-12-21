@@ -1,9 +1,9 @@
 import { analyzeScanImage } from "@/services/scanAnalysis";
 import { useScanStore } from "@/stores/scanStore";
-import { Scan } from "@/types/Scan";
+import { Scan, WasteCategory } from "@/types/Scan";
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
-import { ArrowLeft } from "lucide-react-native";
+import { ArrowLeft, Trash2 } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -13,6 +13,17 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+
+const BIN_BY_CATEGORY: Record<
+  WasteCategory,
+  { label: string; dotColor: string }
+> = {
+  Recyclable: { label: "Blue Bin", dotColor: "#2563eb" },
+  Compost: { label: "Green Bin", dotColor: "#059669" },
+  Landfill: { label: "Black Bin", dotColor: "#4b5563" },
+  Hazardous: { label: "Hazardous Drop-off", dotColor: "#dc2626" },
+  "E-Waste": { label: "E-Waste Drop-off", dotColor: "#d97706" },
+};
 
 const ScanResultScreen = () => {
   const { imageUri, scanId } = useLocalSearchParams<{
@@ -112,10 +123,22 @@ const ScanResultScreen = () => {
             <View className="mt-4 gap-4">
               {/* Title, Category & Description */}
               <View className="bg-white rounded-xl p-4 gap-2">
-                <View className="self-start bg-emerald-100 px-2.5 py-1 rounded-full">
-                  <Text className="text-xs font-semibold text-emerald-800">
-                    {scan.category}
-                  </Text>
+                <View className="flex-row flex-wrap items-center gap-2">
+                  <View className="bg-emerald-100 px-2.5 py-1 rounded-full">
+                    <Text className="text-xs font-semibold text-emerald-800">
+                      {scan.category}
+                    </Text>
+                  </View>
+
+                  <View className="flex-row items-center gap-1.5 bg-gray-100 px-2.5 py-1 rounded-full">
+                    <Trash2
+                      size={12}
+                      color={BIN_BY_CATEGORY[scan.category].dotColor}
+                    />
+                    <Text className="text-xs font-semibold text-gray-700">
+                      {BIN_BY_CATEGORY[scan.category].label}
+                    </Text>
+                  </View>
                 </View>
 
                 <Text className="text-xl font-bold text-gray-900">
