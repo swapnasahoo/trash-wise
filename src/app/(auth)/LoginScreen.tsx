@@ -9,6 +9,7 @@ const LoginScreen = () => {
   const { signInWithGoogle, loginAsGuest } = useAuthStore();
   const router = useRouter();
   const [isSigningIn, setIsSigningIn] = useState(false);
+  const [isGuestSigningIn, setIsGuestSigningIn] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function handleGoogleSignIn() {
@@ -16,6 +17,22 @@ const LoginScreen = () => {
     setIsSigningIn(true);
     const result = await signInWithGoogle();
     setIsSigningIn(false);
+
+    if (result.error) {
+      setError(result.error);
+      return;
+    }
+
+    if (result.signedIn) {
+      router.replace("/(app)/HomeScreen");
+    }
+  }
+
+  async function handleGuestSignIn() {
+    setError(null);
+    setIsGuestSigningIn(true);
+    const result = await loginAsGuest();
+    setIsGuestSigningIn(false);
 
     if (result.error) {
       setError(result.error);
@@ -54,7 +71,7 @@ const LoginScreen = () => {
 
           <Pressable
             className="flex-row gap-2 border border-emerald-600 h-14 px-4 py-3 justify-center items-center rounded-lg"
-            disabled={isSigningIn}
+            disabled={isSigningIn || isGuestSigningIn}
             onPress={handleGoogleSignIn}
           >
             {isSigningIn ? (
@@ -74,14 +91,16 @@ const LoginScreen = () => {
           </Pressable>
 
           <Pressable
-            className="bg-emerald-600 h-14 px-4 py-3 justify-center items-center rounded-lg"
-            disabled={isSigningIn}
-            onPress={() => {
-              loginAsGuest();
-              router.replace("/(app)/HomeScreen");
-            }}
+            className="bg-emerald-600 h-14 px-4 py-3 justify-center items-center rounded-lg flex-row gap-2"
+            disabled={isSigningIn || isGuestSigningIn}
+            onPress={handleGuestSignIn}
           >
-            <Text className="text-white font-semibold">Continue as Guest</Text>
+            {isGuestSigningIn ? (
+              <ActivityIndicator size="small" color="#ffffff" />
+            ) : null}
+            <Text className="text-white font-semibold">
+              {isGuestSigningIn ? "Starting guest..." : "Continue as Guest"}
+            </Text>
           </Pressable>
         </View>
       </View>

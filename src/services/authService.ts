@@ -14,7 +14,7 @@ export function mapSupabaseUser(sbUser: SupabaseUser): User {
       sbUser.user_metadata?.full_name ??
       sbUser.user_metadata?.name ??
       sbUser.email?.split("@")[0] ??
-      "User",
+      (sbUser.is_anonymous ? "Guest" : "User"),
     email: sbUser.email ?? "",
   };
 }

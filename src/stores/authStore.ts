@@ -15,7 +15,7 @@ interface AuthState {
 
   initialize: () => () => void;
   signInWithGoogle: () => Promise<{ signedIn: boolean; error?: string }>;
-  loginAsGuest: () => void;
+  loginAsGuest: () => Promise<{ signedIn: boolean; error?: string }>;
   logout: () => Promise<void>;
 }
 
@@ -71,8 +71,25 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
   },
 
-  loginAsGuest: () => {
-    set({ user: null, session: null, isLoggedIn: true });
+  loginAsGuest: async () => {
+    try {
+      const { data, error } = await supabase.auth.signInAnonymously();
+      if (error) throw error;
+      if (!data.session) {
+        return { signedIn: false, error: "Could not start guest session." };
+      }
+
+      set({
+        session: data.session,
+        user: mapSupabaseUser(data.session.user),
+        isLoggedIn: true,
+      });
+      return { signedIn: true };
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Guest sign-in failed.";
+      return { signedIn: false, error: message };
+    }
   },
 
   logout: async () => {
