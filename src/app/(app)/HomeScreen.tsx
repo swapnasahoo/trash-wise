@@ -107,39 +107,45 @@ const HomeScreen = () => {
           </View>
 
           <View className="gap-2 mt-3">
-            {RECENT_SCANS.map((scan) => (
-              <Pressable
-                key={scan.id}
-                className="flex-row items-center gap-3 bg-white shadow-xs elevation-xs rounded-lg p-2.5 transition-all ease-in active:scale-[0.98]"
-                onPress={() => {}}
-              >
-                <Image
-                  source={{ uri: scan.image }}
-                  style={{
-                    width: 48,
-                    height: 48,
-                    borderRadius: 8,
-                    backgroundColor: "#ecfdf5",
-                  }}
-                  contentFit="cover"
-                />
+            {RECENT_SCANS.length === 0 ? (
+              <View className="bg-white rounded-lg p-4 items-center">
+                <Text className="text-sm text-gray-500">No recent scans</Text>
+              </View>
+            ) : (
+              RECENT_SCANS.map((scan) => (
+                <Pressable
+                  key={scan.id}
+                  className="flex-row items-center gap-3 bg-white shadow-xs elevation-xs rounded-lg p-2.5 transition-all ease-in active:scale-[0.98]"
+                  onPress={() => {}}
+                >
+                  <Image
+                    source={{ uri: scan.image }}
+                    style={{
+                      width: 48,
+                      height: 48,
+                      borderRadius: 8,
+                      backgroundColor: "#ecfdf5",
+                    }}
+                    contentFit="cover"
+                  />
 
-                <View className="flex-1">
-                  <Text
-                    className="text-sm font-semibold text-gray-900"
-                    numberOfLines={1}
-                  >
-                    {scan.name}
-                  </Text>
-                  <Text className="text-xs text-emerald-700 font-medium mt-0.5">
-                    {scan.category} ·{" "}
-                    <Text className="text-gray-400 font-normal">
-                      {scan.scannedAt}
+                  <View className="flex-1">
+                    <Text
+                      className="text-sm font-semibold text-gray-900"
+                      numberOfLines={1}
+                    >
+                      {scan.name}
                     </Text>
-                  </Text>
-                </View>
-              </Pressable>
-            ))}
+                    <Text className="text-xs text-emerald-700 font-medium mt-0.5">
+                      {scan.category} ·{" "}
+                      <Text className="text-gray-400 font-normal">
+                        {scan.scannedAt}
+                      </Text>
+                    </Text>
+                  </View>
+                </Pressable>
+              ))
+            )}
           </View>
         </View>
       </View>
