@@ -1,4 +1,5 @@
 import { analyzeScanImage } from "@/services/scanAnalysis";
+import { uploadScanImage } from "@/services/scanRepository";
 import { useAuthStore } from "@/stores/authStore";
 import { useScanStore } from "@/stores/scanStore";
 import { Scan, WasteCategory } from "@/types/Scan";
@@ -50,15 +51,23 @@ const ScanResultScreen = () => {
       try {
         setIsAnalyzing(true);
         setError(null);
-        const result = await analyzeScanImage(uri);
+        const targetUri =
+          userId && !uri.startsWith("http")
+            ? await uploadScanImage(userId, uri)
+            : uri;
+        const result = await analyzeScanImage(targetUri);
         if (cancelled) return;
         const saved = await saveScan(result, userId);
         if (!cancelled) {
           setScan(saved);
         }
-      } catch {
+      } catch (err) {
         if (!cancelled) {
-          setError("Could not analyze this image. Please try again.");
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Could not analyze this image. Please try again."
+          );
         }
       } finally {
         if (!cancelled) {
