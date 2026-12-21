@@ -76,14 +76,18 @@ const HomeScreen = () => {
               )}
             </Pressable>
 
-            {isFullscreen && (
-              <Pressable
-                className="size-16 bg-transparent rounded-full absolute bottom-24 left-1/2 -translate-x-1/2 items-center justify-center border-[4px] border-white/80"
-                onPress={takePicture}
-              >
-                <View className="size-12 bg-white rounded-full" />
-              </Pressable>
-            )}
+            <Pressable
+              className={`bg-transparent rounded-full absolute left-1/2 -translate-x-1/2 items-center justify-center border-[4px] border-white/80 ${
+                isFullscreen ? "size-16 bottom-24" : "size-12 bottom-3"
+              }`}
+              onPress={takePicture}
+            >
+              <View
+                className={`bg-white rounded-full ${
+                  isFullscreen ? "size-12" : "size-9"
+                }`}
+              />
+            </Pressable>
           </View>
         ) : (
           <View className="h-[40%] w-full bg-black rounded-lg my-4">
