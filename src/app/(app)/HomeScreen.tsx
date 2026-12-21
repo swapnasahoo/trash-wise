@@ -1,8 +1,20 @@
 import { CameraView, useCameraPermissions } from "expo-camera";
-import { Maximize, Minimize } from "lucide-react-native";
+import { Image } from "expo-image";
+import { ArrowRight, Maximize, Minimize } from "lucide-react-native";
 import { useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+
+const RECENT_SCANS = [
+  {
+    id: "1",
+    name: "Plastic Water Bottle",
+    category: "Recyclable",
+    scannedAt: "2m ago",
+    image:
+      "https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=200&q=80",
+  },
+];
 
 const HomeScreen = () => {
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -77,6 +89,59 @@ const HomeScreen = () => {
             </Pressable>
           </View>
         )}
+
+        <View className="mt-2">
+          <View className="flex-row items-center justify-between">
+            <Text className="text-black font-bold text-lg">Recent scans</Text>
+
+            <Pressable
+              className="flex-row items-center gap-0.5"
+              onPress={() => {}}
+            >
+              <Text className="text-emerald-600 font-semibold text-base">
+                View all
+              </Text>
+
+              <ArrowRight size={16} color="#047857" strokeWidth={2} />
+            </Pressable>
+          </View>
+
+          <View className="gap-2 mt-3">
+            {RECENT_SCANS.map((scan) => (
+              <Pressable
+                key={scan.id}
+                className="flex-row items-center gap-3 bg-white shadow-xs elevation-xs rounded-lg p-2.5 transition-all ease-in active:scale-[0.98]"
+                onPress={() => {}}
+              >
+                <Image
+                  source={{ uri: scan.image }}
+                  style={{
+                    width: 48,
+                    height: 48,
+                    borderRadius: 8,
+                    backgroundColor: "#ecfdf5",
+                  }}
+                  contentFit="cover"
+                />
+
+                <View className="flex-1">
+                  <Text
+                    className="text-sm font-semibold text-gray-900"
+                    numberOfLines={1}
+                  >
+                    {scan.name}
+                  </Text>
+                  <Text className="text-xs text-emerald-700 font-medium mt-0.5">
+                    {scan.category} ·{" "}
+                    <Text className="text-gray-400 font-normal">
+                      {scan.scannedAt}
+                    </Text>
+                  </Text>
+                </View>
+              </Pressable>
+            ))}
+          </View>
+        </View>
       </View>
     </SafeAreaView>
   );
