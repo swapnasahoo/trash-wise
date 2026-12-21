@@ -1,12 +1,31 @@
 import { useAuthStore } from "@/stores/authStore";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import { Pressable, Text, View } from "react-native";
+import { useState } from "react";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const LoginScreen = () => {
-  const { login } = useAuthStore();
+  const { signInWithGoogle, loginAsGuest } = useAuthStore();
   const router = useRouter();
+  const [isSigningIn, setIsSigningIn] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleGoogleSignIn() {
+    setError(null);
+    setIsSigningIn(true);
+    const result = await signInWithGoogle();
+    setIsSigningIn(false);
+
+    if (result.error) {
+      setError(result.error);
+      return;
+    }
+
+    if (result.signedIn) {
+      router.replace("/(app)/HomeScreen");
+    }
+  }
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
@@ -27,32 +46,40 @@ const LoginScreen = () => {
         </View>
 
         <View className="mt-auto mb-4 gap-2">
+          {error ? (
+            <Text className="text-xs text-red-600 text-center mb-1">
+              {error}
+            </Text>
+          ) : null}
+
           <Pressable
             className="flex-row gap-2 border border-emerald-600 h-14 px-4 py-3 justify-center items-center rounded-lg"
-            onPress={() => {
-              login({
-                id: "1",
-                name: "John Doe",
-                email: "john.doe@example.com",
-              });
-              router.replace("/(app)/HomeScreen");
-            }}
+            disabled={isSigningIn}
+            onPress={handleGoogleSignIn}
           >
-            <Image
-              source={{
-                uri: "https://www.google.com/images/branding/googleg/1x/googleg_standard_color_128dp.png",
-              }}
-              style={{ height: 24, width: 24 }}
-            />
+            {isSigningIn ? (
+              <ActivityIndicator size="small" color="#059669" />
+            ) : (
+              <Image
+                source={{
+                  uri: "https://www.google.com/images/branding/googleg/1x/googleg_standard_color_128dp.png",
+                }}
+                style={{ height: 24, width: 24 }}
+              />
+            )}
 
             <Text className="text-emerald-600 font-semibold">
-              Continue with Google
+              {isSigningIn ? "Signing in..." : "Continue with Google"}
             </Text>
           </Pressable>
 
           <Pressable
             className="bg-emerald-600 h-14 px-4 py-3 justify-center items-center rounded-lg"
-            onPress={() => router.replace("/(app)/HomeScreen")}
+            disabled={isSigningIn}
+            onPress={() => {
+              loginAsGuest();
+              router.replace("/(app)/HomeScreen");
+            }}
           >
             <Text className="text-white font-semibold">Continue as Guest</Text>
           </Pressable>
