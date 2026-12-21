@@ -15,7 +15,7 @@ const HomeScreen = () => {
   const user = useAuthStore((state) => state.user);
   const scans = useScanStore((state) => state.scans);
   const loadScans = useScanStore((state) => state.loadScans);
-  const displayedScans = scans.length > 0 ? scans : SAMPLE_SCANS;
+  const displayedScans = (scans.length > 0 ? scans : SAMPLE_SCANS).slice(0, 5);
 
   useEffect(() => {
     if (user?.id) {
@@ -110,7 +110,7 @@ const HomeScreen = () => {
 
             <Pressable
               className="flex-row items-center gap-0.5"
-              onPress={() => {}}
+              onPress={() => router.push("/(app)/ScanHistoryScreen")}
             >
               <Text className="text-emerald-600 font-semibold text-base">
                 View all
